@@ -8,6 +8,18 @@
 
 Designed as a **zero-fork Cordis plugin layer**, it transforms a developer-focused multi-session harness into a calm, continuous personal assistant workspace featuring Focus Mode, a resizable Companion Drawer (Activity Dossiers, EverOS Unified Memory View, Schedules, File Preview, `#` Quick Mentions), a Multi-Machine Control Plane, and an optional Voice Call plugin.
 
+## UI Preview
+
+<p align="center">
+  <a href="https://yunhai-hu.github.io/neot-personal-assistant/">
+    <img src="assets/screenshots/preview-light.png" alt="Neot Personal Assistant — Light Alabaster Theme & Activity Board" width="100%" />
+  </a>
+</p>
+
+| Dark Obsidian Theme · EverOS Memory Panel | Companion Drawer · Workspace & Dossier File Preview |
+| :---: | :---: |
+| ![Dark Mode & EverOS Memory Panel](assets/screenshots/preview-dark-memory.png) | ![File Preview Panel](assets/screenshots/preview-files.png) |
+
 ## Key Features
 
 - **Continuous Focus Mode**: Automatically resumes your primary personal thread while isolating multi-step engineering or research tasks into tracked Working Dossiers and sub-sessions.

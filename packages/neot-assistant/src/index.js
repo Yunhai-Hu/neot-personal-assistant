@@ -46,23 +46,63 @@ const DEFAULT_EVEROS_APP_ID = process.env.EVEROS_APP_ID || "dsh";
 const DEFAULT_EVEROS_USER_ID = process.env.EVEROS_USER_ID || "default";
 const DEFAULT_BRAND_TITLE = process.env.NEOT_BRAND_TITLE || "Neot 个人助理";
 
-function loadFaviconDataUri() {
+function loadAssetSvgDataUri(filename, transform) {
   const candidates = [
-    join(__dirname, "../../../assets/mark-still.svg"),
-    join(__dirname, "../assets/mark-still.svg"),
+    join(__dirname, "../../../assets", filename),
+    join(__dirname, "../assets", filename),
   ];
   for (const p of candidates) {
     if (existsSync(p)) {
-      const svg = readFileSync(p, "utf8").replace(
-        'color="#151312">',
-        'color="#151312"><rect x="101" y="13" width="264" height="264" rx="60" fill="#faf9f5"/>',
-      );
+      let svg = readFileSync(p, "utf8");
+      if (transform) svg = transform(svg);
       return `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
     }
   }
   return "";
 }
-const FAVICON_DATA_URI = loadFaviconDataUri();
+
+const FAVICON_DATA_URI = loadAssetSvgDataUri("mark-still.svg", (svg) =>
+  svg.replace(
+    'color="#151312">',
+    'color="#151312"><rect x="101" y="13" width="264" height="264" rx="60" fill="#faf9f5"/>',
+  ),
+);
+const LOCKUP_LIGHT_URI = loadAssetSvgDataUri("neot-harness-lockup.svg");
+const LOCKUP_DARK_URI = loadAssetSvgDataUri("neot-harness-lockup-dark.svg") || LOCKUP_LIGHT_URI;
+const EMBLEM_LIGHT_URI = loadAssetSvgDataUri("neot-band-emblem.svg");
+const EMBLEM_DARK_URI = loadAssetSvgDataUri("neot-band-emblem-dark.svg") || EMBLEM_LIGHT_URI;
+
+const NEOT_BRAND_STYLE_TAG = LOCKUP_LIGHT_URI
+  ? `<style id="neot-brand-assets">
+:root {
+  --neot-harness-lockup: url("${LOCKUP_LIGHT_URI}");
+  --neot-harness-emblem: url("${EMBLEM_LIGHT_URI}");
+}
+html[data-neo-theme="dark"], html[data-ds-dark-theme] {
+  --neot-harness-lockup: url("${LOCKUP_DARK_URI}");
+  --neot-harness-emblem: url("${EMBLEM_DARK_URI}");
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-neo-theme]):not([data-ds-light-theme]) {
+    --neot-harness-lockup: url("${LOCKUP_DARK_URI}");
+    --neot-harness-emblem: url("${EMBLEM_DARK_URI}");
+  }
+}
+html body #root [class*="_logoRow"] [class*="_brandName"] {
+  display: inline-block !important;
+  width: 108px !important;
+  min-width: 108px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  flex: 0 0 108px !important;
+  background: transparent var(--neot-harness-lockup) left center / contain no-repeat !important;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html body #root [class*="_logoRow"] button[class*="_brand"]:hover [class*="_brandName"] {
+  transform: scale(1.04) !important;
+}
+</style>`
+  : "";
 
 function escapeHtmlText(str) {
   return String(str || "")
@@ -779,6 +819,9 @@ export function apply(ctx, config = {}) {
         if (FAVICON_DATA_URI) {
           out = out.replace(/<link\s+rel="icon"[^>]*>/gi, "");
           out = out.replace("</head>", () => `<link rel="icon" href="${FAVICON_DATA_URI}"></head>`);
+        }
+        if (NEOT_BRAND_STYLE_TAG) {
+          out = out.replace("</head>", () => `${NEOT_BRAND_STYLE_TAG}</head>`);
         }
         try {
           const boot = resolvePrimarySessionBoot();

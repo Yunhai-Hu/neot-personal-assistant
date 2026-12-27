@@ -10,6 +10,20 @@
 
 ---
 
+## 界面渲染预览
+
+<p align="center">
+  <a href="https://yunhai-hu.github.io/neot-personal-assistant/">
+    <img src="assets/screenshots/preview-light.png" alt="Neot 个人助理 — 浅色 Alabaster 主题与右侧活动看板" width="100%" />
+  </a>
+</p>
+
+| 深色 Obsidian 主题 · EverOS 跨会话记忆视图 | 右侧伴随抽屉 · 工作区与档案文件实时预览 |
+| :---: | :---: |
+| ![Neot 个人助理 深色主题与 EverOS 记忆面板](assets/screenshots/preview-dark-memory.png) | ![Neot 个人助理 文件预览面板](assets/screenshots/preview-files.png) |
+
+---
+
 ## 核心特性
 
 - **单一主对话流（Focus Mode）**：默认自动恢复连续主对话，避免会话碎片化；长周期、多步骤任务自动沉淀到隔离的工作档案与子会话中。
