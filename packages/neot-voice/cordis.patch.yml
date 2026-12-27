@@ -1,0 +1,9 @@
+- insert:
+    - id: neot-voice
+      name: neot-voice
+      config:
+        asrUrl: http://127.0.0.1:8120
+        ttsUrl: http://127.0.0.1:8121
+        providerId: local-asr
+        providerName: Local ASR
+        enableTts: true

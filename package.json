@@ -1,0 +1,25 @@
+{
+  "name": "neot-personal-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Neot 个人助理 — 基于 DeepSeek Harness (dsh) 与 EverOS 构建的沉浸式个人助理前端与插件套件",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "keywords": [
+    "neot",
+    "personal-assistant",
+    "dsh-plugin",
+    "deepseek-harness",
+    "everos",
+    "ai-assistant"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "check": "node --check packages/neot-assistant/src/dsh-resolve.js && node --check packages/neot-assistant/src/index.js && node --check packages/neot-assistant/src/store.js && node --check packages/neot-assistant/src/organizer.js && node --check packages/neot-assistant/src/control-plane.js && node --check packages/neot-assistant/src/tools.js && node --check packages/neot-assistant/src/mobile-input-fix.js && node --check packages/neot-assistant/src/client-focus.js && node --check packages/neot-voice/src/dsh-resolve.js && node --check packages/neot-voice/src/index.js && node --check packages/neot-voice/src/tools.js && node --check packages/neot-voice/src/bus.js && node --check packages/neot-voice/src/client-tts.js && node --check docs/demo-mock.js && node --check docs/client-focus.js"
+  }
+}

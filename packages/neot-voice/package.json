@@ -1,0 +1,36 @@
+{
+  "name": "neot-voice",
+  "version": "0.1.0",
+  "description": "Optional voice call mode, local ASR/TTS bridge, and voice_control agent tool for Neot Personal Assistant on DeepSeek Harness (dsh)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./tools": "./src/tools.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/**/*.js",
+    "cordis.patch.yml"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "voice",
+    "asr",
+    "tts"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-0 <0.3.0-0"
+  }
+}

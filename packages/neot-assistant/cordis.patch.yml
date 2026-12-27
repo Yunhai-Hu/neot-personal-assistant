@@ -1,0 +1,8 @@
+- insert:
+    - id: neot-assistant
+      name: neot-assistant
+      config:
+        brandTitle: Neot 个人助理
+        everosBaseUrl: http://127.0.0.1:8125
+        everosAppId: dsh
+        everosUserId: default

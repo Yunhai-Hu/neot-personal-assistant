@@ -1,0 +1,26 @@
+# 使用官方 @deepseek-ai/dsh 作为基座，不修改、不二次分发 dsh 源码
+FROM node:24-bookworm-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git curl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+# 安装官方 DeepSeek Harness CLI（请按需固定兼容版本）
+ARG DSH_VERSION=0.2.2-rc.5
+RUN npm install -g "@deepseek-ai/dsh@${DSH_VERSION}"
+
+# 复制 Neot 个人助理插件（纯 Cordis 插件层，零侵入上游）
+COPY packages/neot-assistant /opt/neot-plugins/neot-assistant
+COPY packages/neot-voice /opt/neot-plugins/neot-voice
+COPY assets /opt/neot-plugins/assets
+
+ENV DSH_HOME=/data
+ENV NEOT_WORKSPACE_ROOT=/workspace
+ENV EVEROS_BASE_URL=http://127.0.0.1:8125
+ENV EVEROS_APP_ID=dsh
+ENV EVEROS_USER_ID=default
+ENV NEOT_BRAND_TITLE="Neot 个人助理"
+
+WORKDIR /workspace
+ENTRYPOINT ["dsh"]
+CMD ["web", "--no-open", "--host", "0.0.0.0", "--port", "3080"]

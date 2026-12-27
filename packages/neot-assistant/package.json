@@ -1,0 +1,42 @@
+{
+  "name": "neot-assistant",
+  "version": "0.1.0",
+  "description": "Neot Personal Assistant frontend (Focus Mode, Companion Drawer, Activity Dossiers, EverOS Memory View, Multi-Machine Control Plane) for DeepSeek Harness (dsh)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./tools": "./src/tools.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/**/*.js",
+    "cordis.patch.yml"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "everos",
+    "neot",
+    "personal-assistant"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-llm": ">=0.2.0-0 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-0 <0.3.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@everos-ai/dsh-plugin": {
+      "optional": true
+    }
+  }
+}
