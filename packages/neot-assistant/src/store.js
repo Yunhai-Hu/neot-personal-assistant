@@ -667,9 +667,12 @@ export function buildCompanionContextSnapshot() {
 
   if (lines.length === 0) return null;
 
+  const responsivenessRule =
+    "\nResponsiveness & Progress Continuity (IMPORTANT): Never leave the user waiting in silence during multi-step or tool-heavy work. Before running slow tools or dispatching a sub-session, first give a brief, natural 1-sentence acknowledgement explaining what you are about to check or do; share concise milestone updates if a task takes a while, then deliver a clear final answer.";
+
   const footer = cfg.autoTrackTasks
-    ? "\nKeep this Activity Board accurate via dossier_create / dossier_update (use status='running', 'needs_attention' when waiting for user confirmation/input, or 'completed' with a crisp 1-line summary)."
-    : "";
+    ? `\nKeep this Activity Board accurate via dossier_create / dossier_update (use status='running', 'needs_attention' when waiting for user confirmation/input, or 'completed' with a crisp 1-line summary).${responsivenessRule}`
+    : responsivenessRule;
 
   const text = `<neot_companion_context>\n${lines.join("\n")}${footer}\n</neot_companion_context>`;
   const digest = createHash("sha256").update(text).digest("hex").slice(0, 16);

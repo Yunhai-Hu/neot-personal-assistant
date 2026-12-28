@@ -4180,6 +4180,75 @@
         align-items: center;
         justify-content: center;
       }
+
+      /* 6. Live In-Flight Reply Status Bar (ensures main thread NEVER looks frozen/silent while waiting) */
+      @keyframes neotLivePulse {
+        0%, 100% { transform: scale(0.92); opacity: 0.6; box-shadow: 0 0 0 0 rgba(94, 131, 111, 0.35); }
+        50% { transform: scale(1.08); opacity: 1; box-shadow: 0 0 0 5px rgba(94, 131, 111, 0); }
+      }
+      .neot-live-reply-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin: 14px 0 8px;
+        padding: 7px 12px 7px 11px;
+        max-width: min(100%, 640px);
+        border-radius: 999px;
+        background: var(--neot-cp-panel, #F6F4F0);
+        border: 0.5px solid var(--neot-cp-hairline-strong, rgba(22, 21, 20, 0.12));
+        color: var(--neot-cp-ink, #161514);
+        font-size: 13px;
+        line-height: 1.35;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+        box-shadow: 0 2px 10px rgba(22, 21, 20, 0.035);
+        user-select: none;
+      }
+      html[data-neo-theme="dark"] .neot-live-reply-status {
+        background: var(--neot-cp-panel, #191816);
+        border-color: var(--neot-cp-hairline-strong, rgba(243, 241, 236, 0.14));
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      }
+      .neot-live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex: none;
+        background: var(--neot-cp-sage, #5E836F);
+        animation: neotLivePulse 1.6s ease-in-out infinite;
+      }
+      .neot-live-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--neot-cp-ink, #161514);
+        font-weight: 500;
+      }
+      .neot-live-timer {
+        flex: none;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--neot-cp-muted, rgba(22, 21, 20, 0.54));
+      }
+      .neot-live-toggle {
+        flex: none;
+        border: none;
+        outline: none;
+        background: var(--neot-cp-sage-soft, rgba(78, 114, 95, 0.12));
+        color: var(--neot-cp-sage-ink, #355243);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 3px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 140ms ease, opacity 140ms ease;
+      }
+      .neot-live-toggle:hover {
+        filter: brightness(0.95);
+      }
+      html[data-neo-theme="dark"] .neot-live-toggle {
+        color: var(--neot-cp-sage-ink, #9BC0AC);
+      }
       .neot-react-opt:hover { background: rgba(128, 128, 128, 0.12); transform: scale(1.2); }
       .neot-reaction-bar {
         flex-basis: 100%;
@@ -5100,18 +5169,170 @@
     ));
   };
 
+  let liveRunStartedAt = 0;
+  let liveRunTurnId = "";
+  let liveRunRevealOpen = false;
+  let liveTimerTick = 0;
+
+  const isPrimaryTurnRunning = () => {
+    if (document.documentElement.getAttribute("data-neot-streaming") === "1") return true;
+    return Boolean(document.querySelector('[data-composer-card] button[data-composer-action="stop"]'));
+  };
+
+  const getLatestTurnId = () => {
+    const content = document.querySelector("[data-conversation-content]");
+    if (!content) return "";
+    const turnEls = content.querySelectorAll("[data-chat-turn]");
+    if (!turnEls.length) return "";
+    return turnEls[turnEls.length - 1].getAttribute("data-chat-turn") || "";
+  };
+
+  const formatElapsedSec = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m > 0 ? `${m}:${String(r).padStart(2, "0")}` : `${r}s`;
+  };
+
+  const extractLiveProgressLabel = (turnId, hasVisibleStep) => {
+    if (turnId) {
+      const esc = CSS.escape(turnId);
+      const procNodes = Array.from(document.querySelectorAll(
+        `[data-chat-turn="${esc}"][data-chat-flow-kind="turn-process"],` +
+        `[data-chat-turn="${esc}"][data-step-process],` +
+        `[data-chat-turn="${esc}"][data-turn-process-member]`
+      ));
+      for (let i = procNodes.length - 1; i >= 0; i--) {
+        const node = procNodes[i];
+        const titleEl = node.querySelector('[class*="_title"], [class*="_header"], summary, [data-tool-name]');
+        const raw = (titleEl?.textContent || node.textContent || "").replace(/\s+/g, " ").trim();
+        if (raw && raw.length >= 2) {
+          const clean = raw.replace(/^思考过程\s*/, "").trim();
+          if (clean) {
+            const clipped = clean.length > 34 ? `${clean.slice(0, 34)}…` : clean;
+            return hasVisibleStep ? `继续处理 · ${clipped}` : `正在处理 · ${clipped}`;
+          }
+        }
+      }
+      const reasoning = document.querySelector(`[data-chat-turn="${esc}"][data-chat-group-part="reasoning"]`);
+      if (reasoning) {
+        return hasVisibleStep ? "正在进一步思考并整理完整答复…" : "收到，正在思考并整理回复…";
+      }
+    }
+    return hasVisibleStep ? "正在继续处理，稍后给出完整结论…" : "收到，正在思考并准备回复…";
+  };
+
+  const syncLiveReplyStatus = () => {
+    const content = document.querySelector("[data-conversation-content]");
+    const existing = document.getElementById("neot-live-reply-status");
+    const isPrimary = document.documentElement.getAttribute("data-neot-primary-view") === "1";
+    const running = isPrimary && isPrimaryTurnRunning();
+
+    if (!running || !content) {
+      if (existing) existing.remove();
+      if (liveTimerTick) {
+        clearInterval(liveTimerTick);
+        liveTimerTick = 0;
+      }
+      liveRunStartedAt = 0;
+      liveRunTurnId = "";
+      liveRunRevealOpen = false;
+      return;
+    }
+
+    const turnId = getLatestTurnId();
+    if (!liveRunStartedAt || (turnId && turnId !== liveRunTurnId)) {
+      liveRunStartedAt = Date.now();
+      liveRunTurnId = turnId;
+      liveRunRevealOpen = false;
+    }
+
+    const hasVisibleStep = Boolean(
+      turnId &&
+      Array.from(document.querySelectorAll(
+        `[data-chat-turn="${CSS.escape(turnId)}"][data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]):not([data-turn-process-member])`
+      )).some((el) => (el.textContent || "").trim().length > 0)
+    );
+
+    const procNodes = getProcNodes(turnId);
+    if (liveRunRevealOpen) {
+      procNodes.forEach((n) => n.setAttribute("data-neot-reveal", "1"));
+    }
+
+    let bar = existing;
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "neot-live-reply-status";
+      bar.className = "neot-live-reply-status";
+      bar.setAttribute("role", "status");
+      bar.setAttribute("aria-live", "polite");
+      bar.innerHTML =
+        `<span class="neot-live-dot" aria-hidden="true"></span>` +
+        `<span class="neot-live-text"></span>` +
+        `<span class="neot-live-timer"></span>` +
+        `<button type="button" class="neot-live-toggle"></button>`;
+      const toggleBtn = bar.querySelector(".neot-live-toggle");
+      toggleBtn.onclick = (e) => {
+        e.stopPropagation();
+        liveRunRevealOpen = !liveRunRevealOpen;
+        const nodes = getProcNodes(liveRunTurnId || getLatestTurnId());
+        nodes.forEach((n) => liveRunRevealOpen ? n.setAttribute("data-neot-reveal", "1") : n.removeAttribute("data-neot-reveal"));
+        toggleBtn.textContent = liveRunRevealOpen ? "收起过程" : "查看过程";
+      };
+    }
+
+    const textEl = bar.querySelector(".neot-live-text");
+    const timerEl = bar.querySelector(".neot-live-timer");
+    const toggleBtn = bar.querySelector(".neot-live-toggle");
+    const nextLabel = extractLiveProgressLabel(turnId, hasVisibleStep);
+    if (textEl && textEl.textContent !== nextLabel) textEl.textContent = nextLabel;
+    const elapsedText = formatElapsedSec((Date.now() - liveRunStartedAt) / 1000);
+    if (timerEl && timerEl.textContent !== elapsedText) timerEl.textContent = elapsedText;
+    if (toggleBtn) {
+      toggleBtn.style.display = procNodes.length > 0 ? "inline-flex" : "none";
+      toggleBtn.textContent = liveRunRevealOpen ? "收起过程" : "查看过程";
+    }
+
+    if (bar.parentElement !== content || content.lastElementChild !== bar) {
+      const scroller = document.querySelector("[data-conversation-scroll]");
+      const nearBottom = scroller
+        ? (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight) < 220
+        : false;
+      content.appendChild(bar);
+      if (scroller && nearBottom) {
+        scroller.scrollTop = scroller.scrollHeight;
+      }
+    }
+
+    if (!liveTimerTick) {
+      liveTimerTick = setInterval(() => {
+        if (!isPrimaryTurnRunning()) {
+          syncLiveReplyStatus();
+          return;
+        }
+        const tEl = document.querySelector("#neot-live-reply-status .neot-live-timer");
+        if (tEl && liveRunStartedAt) {
+          tEl.textContent = formatElapsedSec((Date.now() - liveRunStartedAt) / 1000);
+        }
+      }, 1000);
+    }
+  };
+
   const enhanceWebBubbles = () => {
     pinWebStyleLast();
     ensureWebLivingEmblems();
     watchTriggerEl();
     mountWebDrawerResizer();
+    syncLiveReplyStatus();
     if (document.documentElement.getAttribute("data-neot-primary-view") !== "1") return;
+    const runningNow = isPrimaryTurnRunning();
+    const latestTurnId = getLatestTurnId();
     const allSteps = Array.from(document.querySelectorAll(
       '[data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]):not([data-turn-process-member])'
     ));
     const byTurn = new Map();
     for (const step of allSteps) {
-      const bodyEl = step.querySelector('[class*="_root"] > [class*="_body"]');
+      const bodyEl = step.querySelector('[class*="_root"] > [class*="_body"]') || step.querySelector('[class*="_markdown_"]');
       if (!bodyEl || !bodyEl.querySelector("p, ul, ol, pre, blockquote, table, h1, h2, h3")) continue;
       const t = step.getAttribute("data-chat-turn") || "";
       if (!t) continue;
@@ -5119,9 +5340,12 @@
       arr.push(step);
       byTurn.set(t, arr);
     }
-    for (const arr of byTurn.values()) {
+    for (const [turnId, arr] of byTurn.entries()) {
+      const turnHasTail = Boolean(document.querySelector(`[data-chat-turn="${CSS.escape(turnId)}"][data-chat-flow-kind="turn-tail"]`));
+      const turnInFlight = runningNow && turnId === latestTurnId && !turnHasTail;
       for (let i = 0; i < arr.length; i++) {
-        if (i < arr.length - 1) arr[i].setAttribute("data-neot-interim", "1");
+        // Keep intermediate acknowledgements & progress replies visible while the turn is still running!
+        if (!turnInFlight && i < arr.length - 1) arr[i].setAttribute("data-neot-interim", "1");
         else arr[i].removeAttribute("data-neot-interim");
       }
     }

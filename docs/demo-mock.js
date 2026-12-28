@@ -459,6 +459,7 @@
   function appendDemoTurn(userText) {
     const content = document.querySelector("[data-conversation-content]");
     const scroller = document.querySelector("[data-conversation-scroll]");
+    const sendBtn = document.querySelector("[data-composer-action]");
     if (!content) return;
 
     const turnId = `demo-turn-${++turnCounter}`;
@@ -477,6 +478,17 @@
 
     const { thinking, html } = formatDemoReply(userText);
 
+    // 1. Immediate acknowledgement + live running state so user never stares at blank space
+    document.documentElement.setAttribute("data-neot-streaming", "1");
+    if (sendBtn) sendBtn.setAttribute("data-composer-action", "stop");
+
+    const ackStep = document.createElement("div");
+    ackStep.className = "demo-assistant-step";
+    ackStep.setAttribute("data-chat-flow-kind", "assistant-step");
+    ackStep.setAttribute("data-chat-turn", turnId);
+    ackStep.innerHTML = `<div class="_markdown_demo"><p>收到，我先帮你核对一下相关上下文和档案，马上给你完整答复…</p></div>`;
+    content.appendChild(ackStep);
+
     const proc = document.createElement("div");
     proc.className = "demo-turn-process";
     proc.setAttribute("data-chat-flow-kind", "turn-process");
@@ -488,23 +500,28 @@
       </div>`;
     content.appendChild(proc);
 
-    const asst = document.createElement("div");
-    asst.className = "demo-assistant-step";
-    asst.setAttribute("data-chat-flow-kind", "assistant-step");
-    asst.setAttribute("data-chat-turn", turnId);
-    asst.innerHTML = `<div class="_markdown_demo">${html}</div>`;
-    content.appendChild(asst);
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
 
-    const tail = document.createElement("div");
-    tail.className = "demo-turn-tail";
-    tail.setAttribute("data-chat-flow-kind", "turn-tail");
-    tail.setAttribute("data-chat-turn", turnId);
-    tail.innerHTML = `<span class="_timeStart_demo">${timeStr}</span>`;
-    content.appendChild(tail);
+    // 2. After realistic processing delay, stream final reply and complete turn cleanly
+    setTimeout(() => {
+      const asst = document.createElement("div");
+      asst.className = "demo-assistant-step";
+      asst.setAttribute("data-chat-flow-kind", "assistant-step");
+      asst.setAttribute("data-chat-turn", turnId);
+      asst.innerHTML = `<div class="_markdown_demo">${html}</div>`;
+      content.appendChild(asst);
 
-    if (scroller) {
-      scroller.scrollTop = scroller.scrollHeight;
-    }
+      const tail = document.createElement("div");
+      tail.className = "demo-turn-tail";
+      tail.setAttribute("data-chat-flow-kind", "turn-tail");
+      tail.setAttribute("data-chat-turn", turnId);
+      tail.innerHTML = `<span class="_timeStart_demo">${timeStr}</span>`;
+      content.appendChild(tail);
+
+      document.documentElement.removeAttribute("data-neot-streaming");
+      if (sendBtn) sendBtn.setAttribute("data-composer-action", "send");
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    }, 1600);
   }
 
   window.__runeInsertQuote = (snippet) => {
