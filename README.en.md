@@ -1,44 +1,135 @@
-# Neot Personal Assistant
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/neot-harness-lockup-dark.svg">
+    <img alt="Neot Personal Assistant" src="assets/neot-harness-lockup.svg" width="260">
+  </picture>
 
-[简体中文](README.md) | English | [Interactive preview](https://yunhai-hu.github.io/neot-personal-assistant/) | [Hugging Face Space](https://huggingface.co/spaces/Modujo-AI/neot-personal-assistant)
+  <h1>One conversation. Work that keeps moving.</h1>
 
-Neot is a self-hosted personal AI assistant built as a plugin layer on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Keep one continuous conversation while longer jobs run in separate sessions and workspaces; connect your own model, memory service and machines.
+  <p>A self-hosted personal AI assistant that remembers your context,<br>works on independent tasks, and connects your agents and machines.</p>
 
-| | |
-|---|---|
-| ![Focus conversation and activities](assets/screenshots/preview-light.png) | ![Memory panel](assets/screenshots/preview-dark-memory.png) |
+  <p>
+    <a href="https://yunhai-hu.github.io/neot-personal-assistant/"><strong>Try the demo ↗</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#quick-start">Quick start</a>
+    &nbsp;·&nbsp;
+    <a href="docs/setup.md">Setup guide</a>
+    &nbsp;·&nbsp;
+    <a href="README.md">简体中文</a>
+  </p>
 
-The interactive preview uses the actual front-end with **mock data**. It does not run a live model, memory engine, worker or voice service.
+  <p>
+    <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-527563?style=flat-square"></a>
+    <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="DeepSeek Harness 0.2.2-rc.5" src="https://img.shields.io/badge/DSH-0.2.2--rc.5-527563?style=flat-square"></a>
+    <a href="https://github.com/EverMind-AI/EverOS"><img alt="EverOS integration" src="https://img.shields.io/badge/memory-EverOS-527563?style=flat-square"></a>
+    <a href="docs/setup.md"><img alt="Self-hosted" src="https://img.shields.io/badge/self--hosted-your%20models-5d6963?style=flat-square"></a>
+  </p>
+</div>
 
-## What you get
+<br>
 
-- **Focus Mode**: resume one primary conversation, show ongoing progress, expand tool steps and interim replies, and receive results from independent work sessions.
-- **Activity Board**: track dossiers, milestones, attention states, linked or isolated workspaces, bound machines and child sessions. Temporary and persistent work have distinct lifecycles.
-- **Companion Drawer**: activities, schedules, files, memory, themes and personalization. Reference sessions, files and dossiers with `#`; copy, quote and react to messages.
-- **Multi-machine control plane**: register outbound-connected workers, route by capability, and resume the same dossier and child session. External machines require a [standalone worker](docs/setup.md) and explicit trust.
-- **Memory and organization**: EverOS integration for profiles and episodes; optional background organizer for conversation topics and preferences. Core chat works without either service.
-- **Optional voice**: local ASR/TTS bridge, turn detection, streamed playback and agent-side call controls. Requires compatible speech backends.
+<p align="center">
+  <a href="https://yunhai-hu.github.io/neot-personal-assistant/">
+    <img src="assets/screenshots/readme-focus.png" alt="Neot Focus Mode with an Activity Board, research tasks, model evaluation and connected machines" width="100%">
+  </a>
+</p>
+<p align="center"><sub>Focus Mode · Activity Board · Machine nodes | Actual frontend, synthetic demo data</sub></p>
+
+## The same assistant, across your work
+
+Keep a continuous conversation instead of opening a new chat for every task. Longer jobs get their own dossier, session, and workspace. See progress, make decisions, and find results from the main conversation.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>01 &nbsp; Continuous conversation</strong><br><br>
+      Focus Mode resumes your primary session. Keep chatting while work progresses and expand the intermediate steps when needed.
+    </td>
+    <td width="50%" valign="top">
+      <strong>02 &nbsp; Working dossiers</strong><br><br>
+      The Activity Board tracks ongoing work, decisions that need attention, milestones, and outputs.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <strong>03 &nbsp; Long-term memory</strong><br><br>
+      Optional EverOS integration exposes profiles, episodes and recall; the organizer indexes topics and preferences.
+    </td>
+    <td valign="top">
+      <strong>04 &nbsp; Multi-machine work</strong><br><br>
+      Route by machine capability, connect optional workers, and resume existing child sessions and workspaces.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <strong>05 &nbsp; Files and schedules</strong><br><br>
+      Browse files, dossiers and scheduled tasks in the companion drawer. Reference existing context using <code>#</code>.
+    </td>
+    <td valign="top">
+      <strong>06 &nbsp; Voice and appearance</strong><br><br>
+      Optional ASR/TTS calling bridge, streaming speech and voice controls; light/dark themes and personalization.
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/screenshots/readme-memory.png" alt="Neot Obsidian dark theme with long-term memory panel" width="100%">
+</p>
+<p align="center"><sub>Obsidian · Memory | Synthetic data, EverOS integration is optional</sub></p>
+
+<details>
+  <summary>More UI · Files and working dossiers</summary>
+  <p align="center"><img src="assets/screenshots/preview-files.png" alt="Companion drawer file view and file preview" width="100%"></p>
+</details>
 
 ## Quick start
 
-Git and **Node.js ≥24.9.0** are required. Use the deployed DSH baseline, **0.2.2-rc.5**; newer DSH releases have not been validated.
+**Requirements:** Git · Node.js ≥ 24.9.0 · DSH 0.2.2-rc.5 (validated baseline)
 
 ```bash
 git clone https://github.com/Yunhai-Hu/neot-personal-assistant.git
 cd neot-personal-assistant
+
 export DSH_HOME="$HOME/.neot-dsh"
 ./scripts/install-local.sh
 npx @deepseek-ai/dsh@0.2.2-rc.5 web --host 127.0.0.1 --no-open
 ```
 
-Open the login URL printed in the terminal and configure your model in DSH. The installer links the plugins, generates a starter patch preserving builtin tools in Standard, PTC and Cordis presets, and leaves existing configuration untouched.
+Open the login URL printed in the terminal and configure your model in DSH. The separate profile leaves your existing `~/.dsh` intact.
 
-See the [setup guide](docs/setup.md) for model configuration, existing profiles, Docker, memory and voice. See [architecture and feature boundaries](docs/architecture.md) and [verification](docs/verification.md).
+<details>
+  <summary>Run with Docker</summary>
 
-## Architecture
+  ```bash
+  docker compose -f templates/docker-compose.example.yml up --build -d
+  docker compose -f templates/docker-compose.example.yml logs -f neot-web
+  ```
 
-Browser → authenticated DSH Web host + Neot plugins → primary session, dossiers, sub-sessions and workspaces. Optional services are EverOS, an organizer LLM, speech backends and registered machine workers. They are not embedded in the static demo. The private deployment's native desktop client, machine-specific configuration, and credentials are not distributed by this repository.
+  The Compose template publishes a local-only port; full image startup is not yet end-to-end validated. See the [setup guide](docs/setup.md).
+</details>
 
-## License
+Not ready to install? [Interactive browser demo ↗](https://yunhai-hu.github.io/neot-personal-assistant/) · [Hugging Face Space ↗](https://huggingface.co/spaces/Modujo-AI/neot-personal-assistant). The demo uses mock data, not real models, memory, machines or voice services.
 
-[MIT](LICENSE). Upstream components retain their respective licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). Neot is an independent community project, not an official product of DeepSeek AI or EverMind AI.
+## Your models, memory, and compute
+
+Neot extends [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) through Cordis plugins. No upstream fork or required model vendor.
+
+| Component | Responsibility |
+| :--- | :--- |
+| **Neot** | Continuous conversation, activities, dossiers, control plane, personalization |
+| **DeepSeek Harness** | Agent runtime, models, tools, child sessions, scheduling |
+| **EverOS / Organizer** | Optional long-term memory, topic and preference organization |
+| **Worker / ASR / TTS** | Optional remote work nodes and speech backends |
+
+Model, memory and speech engines are configured independently. The public version does not distribute private native desktop clients, production settings or personal credentials.
+
+## Documentation
+
+[Installation and deployment](docs/setup.md) &nbsp;·&nbsp; [Architecture and capabilities](docs/architecture.md) &nbsp;·&nbsp; [Verification](docs/verification.md)
+
+---
+
+<p align="center">
+  <sub>MIT License · <a href="LICENSE">License</a> · <a href="THIRD_PARTY_NOTICES.md">Upstream and third-party notices</a><br>
+  An independent community project, not an official product of DeepSeek AI or EverMind AI.</sub>
+</p>

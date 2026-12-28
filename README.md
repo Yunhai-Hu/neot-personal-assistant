@@ -1,63 +1,135 @@
-# Neot Personal Assistant
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/neot-harness-lockup-dark.svg">
+    <img alt="Neot Personal Assistant" src="assets/neot-harness-lockup.svg" width="260">
+  </picture>
 
-简体中文 | [English](README.en.md) | [交互预览](https://yunhai-hu.github.io/neot-personal-assistant/) | [Hugging Face Space](https://huggingface.co/spaces/Modujo-AI/neot-personal-assistant)
+  <h1>把对话变成持续的工作。</h1>
 
-Neot 是一个可以自己部署的个人 AI 助理。它在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 上实现连续主对话、独立工作任务、多机协作和长期记忆，不需要 fork 上游，也不绑定某一个模型。
+  <p>一个可以自己部署的 AI 个人助理。记得你的上下文，独立推进任务，<br>让多个 Agent 和多台机器在同一个工作台协作。</p>
 
-| | |
-|---|---|
-| ![主对话与活动看板](assets/screenshots/preview-light.png) | ![跨会话记忆](assets/screenshots/preview-dark-memory.png) |
+  <p>
+    <a href="https://yunhai-hu.github.io/neot-personal-assistant/"><strong>在线体验 ↗</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#快速开始">快速开始</a>
+    &nbsp;·&nbsp;
+    <a href="docs/setup.md">部署文档</a>
+    &nbsp;·&nbsp;
+    <a href="README.en.md">English</a>
+  </p>
 
-[在线预览](https://yunhai-hu.github.io/neot-personal-assistant/) 使用同一套前端和模拟数据。可以体验界面，不会调用真实 Agent、记忆、远程机器或语音服务。
+  <p>
+    <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-527563?style=flat-square"></a>
+    <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="DeepSeek Harness 0.2.2-rc.5" src="https://img.shields.io/badge/DSH-0.2.2--rc.5-527563?style=flat-square"></a>
+    <a href="https://github.com/EverMind-AI/EverOS"><img alt="EverOS integration" src="https://img.shields.io/badge/memory-EverOS-527563?style=flat-square"></a>
+    <a href="docs/setup.md"><img alt="Self-hosted" src="https://img.shields.io/badge/self--hosted-your%20models-5d6963?style=flat-square"></a>
+  </p>
+</div>
 
-## 一个主对话，多个独立工作任务
+<br>
 
-- **Focus Mode**：日常交流保留在主对话。耗时任务可以派发到独立子会话和工作目录，主对话继续接收新消息。主对话提供实时进度提示，工具、思考及中间答复可展开查看，完成后结果回流。
-- **活动看板**：一个任务对应一个工作档案，区分运行、需要关注、完成和待清理等状态；记录摘要、里程碑、机器、子会话和文件。长期项目可关联已有目录，临时任务有独立生命周期。
-- **伴随抽屉**：活动、定时任务、跨会话记忆、工作区文件预览、个性设置；通过 `#` 引用会话、档案和文件。支持消息复制、引用回复、反应、浅色与深色主题和移动端输入框。
-- **多机协作**：宿主节点自带控制面，可注册主动连接的 Worker，根据能力和既有任务选择机器并恢复对应子会话。不同机器隔离工作目录。外部节点可以主动运行[独立 Worker](docs/setup.md)，不能仅凭打开网页获得本机权限。
-- **长期记忆**：接入 [EverOS](https://github.com/EverMind-AI/EverOS) 后展示 Profile、Episode 和检索结果；上游插件负责采集、召回和提炼。可另配后台 Organizer 整理会话的话题和偏好；不用配置也能运行核心助理。
-- **语音通话**：可选 ASR/TTS 桥接，支持转写、语音轮次检测、流式朗读以及 Agent 控制挂断、暂停和音色等操作。需要兼容的本地语音服务。
+<p align="center">
+  <a href="https://yunhai-hu.github.io/neot-personal-assistant/">
+    <img src="assets/screenshots/readme-focus.png" alt="Neot 主对话与活动看板：研究任务、独立模型评测、日程和工作节点" width="100%">
+  </a>
+</p>
+<p align="center"><sub>Focus Mode · 活动看板 · 多机节点　|　真实前端渲染，示例数据</sub></p>
 
-## 从零开始
+## 一直是同一个助理
 
-需要 Git、**Node.js ≥24.9.0**。当前生产基线为 DSH **0.2.2-rc.5**，暂不要直接使用未验证的 0.3/0.4 版本。
+不必为每一件事重新开一个聊天窗口。Neot 将日常对话、长期记忆和执行中的工作收敛到一个主会话。复杂任务进入各自的工作档案、子会话与工作目录，进度可回看，完成后结果回到主对话。
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>01 &nbsp; 连续对话</strong><br><br>
+      Focus Mode 自动恢复主会话。边聊边工作，实时进度和中间过程可展开查看。
+    </td>
+    <td width="50%" valign="top">
+      <strong>02 &nbsp; 工作档案</strong><br><br>
+      活动看板持续记录正在做什么、需要你决定什么，以及结果存在哪里。
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <strong>03 &nbsp; 长期记忆</strong><br><br>
+      可选接入 EverOS 读取用户画像、情景记忆与检索结果，Organizer 补充会话话题与偏好索引。
+    </td>
+    <td valign="top">
+      <strong>04 &nbsp; 多机协作</strong><br><br>
+      基于节点能力派发任务，独立 Worker 主动连接；同一事项可以恢复已有子会话和工作目录。
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <strong>05 &nbsp; 文件与日程</strong><br><br>
+      在伴随抽屉浏览文件、档案和定时事项，通过 <code>#</code> 引用已有上下文。
+    </td>
+    <td valign="top">
+      <strong>06 &nbsp; 语音与个性化</strong><br><br>
+      支持可选 ASR/TTS 通话桥接、流式朗读和语音控制，以及浅色、深色主题和个性设置。
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/screenshots/readme-memory.png" alt="Neot Obsidian 深色主题与长期记忆面板" width="100%">
+</p>
+<p align="center"><sub>Obsidian · 记忆面板　|　示例数据，EverOS 为可选接入</sub></p>
+
+<details>
+  <summary>更多界面 · 文件预览与工作档案</summary>
+  <p align="center"><img src="assets/screenshots/preview-files.png" alt="伴随抽屉文件浏览与文件预览" width="100%"></p>
+</details>
+
+## 快速开始
+
+**环境：** Git · Node.js ≥ 24.9.0 · DSH 0.2.2-rc.5（当前已验证基线）
 
 ```bash
 git clone https://github.com/Yunhai-Hu/neot-personal-assistant.git
 cd neot-personal-assistant
 
-# 单独的 DSH 数据目录，不覆盖已有 ~/.dsh
 export DSH_HOME="$HOME/.neot-dsh"
 ./scripts/install-local.sh
 npx @deepseek-ai/dsh@0.2.2-rc.5 web --host 127.0.0.1 --no-open
 ```
 
-打开终端输出的登录链接，在 DSH 中配置你想使用的模型（DeepSeek、OpenAI-compatible 或本地模型）。已有模型配置也可手动合并，新 profile 无需复制你的旧凭据。
+打开终端输出的登录链接，在 DSH 中配置你的模型即可开始。新建的独立 profile 不会覆盖原有 `~/.dsh`。
 
-安装器会链接插件、生成配置和首次使用的 Agent 指引，保留 DSH 标准、PTC 和 Cordis 三种模式的原生工具。已有配置不会被覆盖。完整模型配置、已有 profile 迁移、Docker、记忆和语音见[安装及部署指南](docs/setup.md)。
+<details>
+  <summary>使用 Docker</summary>
 
-## 运行拓扑
+  ```bash
+  docker compose -f templates/docker-compose.example.yml up --build -d
+  docker compose -f templates/docker-compose.example.yml logs -f neot-web
+  ```
 
-```text
-浏览器 / 移动浏览器
-        │ 认证 Web UI + API
-Neot + DeepSeek Harness（Agent、主会话、调度、工具）
-        ├─ 工作档案、子会话、文件、定时任务
-        ├─ 可选 Organizer：会话归档和话题索引
-        ├─ 可选 EverOS：跨会话记忆
-        ├─ 可选 ASR / TTS：语音服务
-        └─ 可选 Worker：远程工作节点（主动连接）
-```
+  Compose 模板默认仅发布本机端口；完整镜像运行尚待端到端验证。详见[部署指南](docs/setup.md)。
+</details>
 
-核心 Web 插件和后端控制面在本仓库。模型服务、EverOS 引擎和语音引擎独立安装；原部署的原生桌面客户端、专有设备配置和模型凭据不随开源版本分发。详见[功能边界与架构](docs/architecture.md)。
+还不想安装？[直接体验浏览器预览 ↗](https://yunhai-hu.github.io/neot-personal-assistant/) · [Hugging Face Space ↗](https://huggingface.co/spaces/Modujo-AI/neot-personal-assistant)。交互预览只使用模拟数据，不调用模型、真实记忆、远程机器或语音服务。
+
+## 你自己的模型、记忆和算力
+
+Neot 通过 Cordis 插件扩展 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，不需要 Fork 上游，也不绑定某个模型供应商。
+
+| 组件 | 职责 |
+| :--- | :--- |
+| **Neot** | 连续主对话、活动看板、工作档案、多机控制面、个性化界面 |
+| **DeepSeek Harness** | Agent 运行时、模型、工具、子会话和定时任务 |
+| **EverOS / Organizer** | 可选的长期记忆、会话话题和偏好整理 |
+| **Worker / ASR / TTS** | 可选的外部工作节点及语音服务 |
+
+模型、记忆与语音引擎按需独立部署。公开版本不包含私人原生桌面客户端、生产配置或个人凭据。
 
 ## 文档
 
-- [安装、模型与 Docker](docs/setup.md)
-- [功能、数据流与控制面](docs/architecture.md)
-- [发布前验证](docs/verification.md)
+[安装及部署](docs/setup.md) &nbsp;·&nbsp; [架构与能力边界](docs/architecture.md) &nbsp;·&nbsp; [发布验证](docs/verification.md)
 
-## 许可
+---
 
-Neot 使用 [MIT License](LICENSE)。DeepSeek Harness 与 EverOS 仍由各自上游提供，第三方许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。本项目为独立社区项目，非上游官方产品。
+<p align="center">
+  <sub>MIT License · <a href="LICENSE">许可</a> · <a href="THIRD_PARTY_NOTICES.md">上游与第三方致谢</a><br>
+  独立社区项目，非 DeepSeek AI 或 EverMind AI 官方产品。</sub>
+</p>
