@@ -322,13 +322,26 @@
       left: 0;
       right: 0;
       bottom: 0;
-      padding: 10px 20px 18px;
+      padding: 14px 20px 0;
+      background: linear-gradient(180deg, rgba(252, 251, 249, 0) 0px, #FCFBF9 26px);
       pointer-events: none;
+    }
+    html[data-neo-theme="dark"] ._composerSeat_demo {
+      background: linear-gradient(180deg, rgba(17, 17, 16, 0) 0px, #111110 26px);
     }
     ._composerStack_demo {
       max-width: 740px;
       margin: 0 auto;
+      padding-bottom: 26px;
       pointer-events: auto;
+    }
+    @media (max-width: 900px) {
+      ._composerSeat_demo {
+        padding: 10px 10px 0;
+      }
+      ._composerStack_demo {
+        padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 8px));
+      }
     }
     ._card_demo {
       display: flex;

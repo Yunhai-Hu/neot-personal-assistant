@@ -427,8 +427,20 @@
         var(--neot-cp-bg) 28px
       ) !important;
     }
+    /* Desktop composer breathing lift: keep floating ceramic pill comfortably raised off the bottom edge */
+    @media (min-width: 901px) {
+      html body #root [class*="_composerSeat"],
+      html[data-neo-app-nav] body #root [class*="_composerSeat"] {
+        padding-bottom: 0 !important;
+      }
+      html body #root [class*="_composerStack"],
+      html[data-neo-app-nav] body #root [class*="_composerStack"] {
+        padding-bottom: 26px !important;
+      }
+    }
+
     html[data-neot-primary-view="1"] body #root [data-conversation-scroll] [class*="_viewArea"] [class*="_scroll"] {
-      padding-bottom: 28px !important;
+      padding-bottom: 36px !important;
     }
 
     /* Unify composer card, contenteditable input, Lexical <p>, and placeholder
@@ -3612,18 +3624,30 @@
        * Never wrap into 2 rows! Compact permission pill to icon-only, hide duplicate photo button,
        * size icon controls cleanly at 30px, and let the readable Model Name flex-shrink with ellipsis. */
       @media (max-width: 900px) {
-        /* Natural iMessage-style mobile composer seat:
-         * - Keyboard closed: clean 16px lift (or safe-area + 6px above Home Indicator)
-         * - Keyboard open: docks snugly 8px above keyboard (zero 40px floating gap!)
+        /* Low, thumb-friendly mobile composer seat:
+         * - Keyboard closed: sits snug & low near the bottom edge / Home Indicator
+         * - Keyboard open: docks tightly 4px above the soft keyboard
          * - Smooth transition glides cleanly with keyboard animation */
+        html body #root [class*="_composerSeat"],
+        html[data-neo-app-nav] body #root [class*="_composerSeat"] {
+          padding-bottom: 0 !important;
+          background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--neot-cp-bg) 0%, transparent) 0px,
+            var(--neot-cp-bg) 20px
+          ) !important;
+        }
+        html[data-neot-primary-view="1"] body #root [class*="_card"][data-composer-card] {
+          margin-bottom: 0 !important;
+        }
         html body #root [class*="_composerStack"],
         html[data-neo-app-nav] body #root [class*="_composerStack"] {
-          padding-bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important;
+          padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 8px)) !important;
           transition: padding-bottom 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
         html[data-neo-keyboard] body #root [class*="_composerStack"],
         html[data-neo-app-nav][data-neo-keyboard] body #root [class*="_composerStack"] {
-          padding-bottom: 8px !important;
+          padding-bottom: 4px !important;
         }
         html body #root [data-composer-card] [class*="_row"],
         html[data-neo-app-nav] body #root [data-composer-card] [class*="_row"] {

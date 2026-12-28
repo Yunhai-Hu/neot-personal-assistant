@@ -23,6 +23,7 @@ export const MOBILE_INPUT_CSS = `/* Mobile visual-viewport + composer text align
      caret & text rendering layers to desync after soft-keyboard viewport shifts. */
   html[data-neo-mobile-viewport] body [class*="_composerSeat"] {
     will-change: auto !important;
+    padding-bottom: 0 !important;
     --dsh-composer-text-max-height: min(180px, max(64px, calc(var(--neo-viewport-height, 100dvh) - 280px)));
   }
 
@@ -76,7 +77,7 @@ export const MOBILE_INPUT_CSS = `/* Mobile visual-viewport + composer text align
   }
 
   html[data-neo-mobile-viewport] body [class*="_composerStack"] {
-    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 8px)) !important;
   }
 
   /* Prevent flex justify-content:center negative-scroll clipping on Hero when keyboard opens */
@@ -91,7 +92,7 @@ export const MOBILE_INPUT_CSS = `/* Mobile visual-viewport + composer text align
   }
 
   html[data-neo-keyboard] body [class*="_composerHero"] {
-    padding-bottom: 8px !important;
+    padding-bottom: 4px !important;
   }
 
   html[data-neo-keyboard] body [class*="_hero"] [data-composer-input] {
