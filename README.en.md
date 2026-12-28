@@ -1,10 +1,16 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/neot-harness-lockup-dark.svg">
-    <img alt="Neot Personal Assistant" src="assets/neot-harness-lockup.svg" width="260">
-  </picture>
+  <a href="https://yunhai-hu.github.io/neot-personal-assistant/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/neot-readme-brand-still-dark.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/neot-readme-brand-still.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/neot-readme-brand-dark.svg">
+      <img alt="Neot Personal Assistant · Living Emblem" src="assets/neot-readme-brand.svg" width="300">
+    </picture>
+  </a>
 
   <h1>One conversation. Work that keeps moving.</h1>
+
+  <p><sub>The emblem is animated. <a href="https://yunhai-hu.github.io/neot-personal-assistant/">Open the interactive demo</a> and move your pointer near Neot in the companion drawer.</sub></p>
 
   <p>A self-hosted personal AI assistant that remembers your context,<br>works on independent tasks, and connects your agents and machines.</p>
 

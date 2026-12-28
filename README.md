@@ -1,10 +1,16 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/neot-harness-lockup-dark.svg">
-    <img alt="Neot Personal Assistant" src="assets/neot-harness-lockup.svg" width="260">
-  </picture>
+  <a href="https://yunhai-hu.github.io/neot-personal-assistant/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/neot-readme-brand-still-dark.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/neot-readme-brand-still.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/neot-readme-brand-dark.svg">
+      <img alt="Neot Personal Assistant · Living Emblem" src="assets/neot-readme-brand.svg" width="300">
+    </picture>
+  </a>
 
   <h1>把对话变成持续的工作。</h1>
+
+  <p><sub>徽标会动。<a href="https://yunhai-hu.github.io/neot-personal-assistant/">打开互动预览</a>，将鼠标靠近伴随抽屉的 Neot，体验跟随和点击反馈。</sub></p>
 
   <p>一个可以自己部署的 AI 个人助理。记得你的上下文，独立推进任务，<br>让多个 Agent 和多台机器在同一个工作台协作。</p>
 
