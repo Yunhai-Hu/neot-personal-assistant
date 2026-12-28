@@ -1,0 +1,17 @@
+# Optional: install @everos-ai/dsh-plugin and run EverOS before enabling.
+# Keep appId/userId equal to the values used by Neot's memory view.
+- insert:
+    - id: everos-memory
+      name: "@everos-ai/dsh-plugin"
+      config:
+        baseUrl: http://127.0.0.1:8125
+        apiVersion: auto
+        appId: dsh
+        userId: default
+        agentId: dsh
+        recallMethod: keyword
+        autoStart: false
+        flushIdleMs: 30000
+        flushTokenThreshold: 12000
+        flushMessageThreshold: 50
+        flushMaxDelayMs: 300000

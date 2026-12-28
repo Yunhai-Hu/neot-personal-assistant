@@ -1,0 +1,25 @@
+# Optional model provider overlay: merge into cordis.patch.yml if needed.
+# Set OPENAI_API_KEY in your shell, never commit a live credential.
+- id: llm-pi-ai
+  config:
+    providers:
+      my-openai-compatible:
+        displayName: My LLM
+        apiKeyEnv: OPENAI_API_KEY
+        api: openai-completions
+        baseURL: https://api.openai.com/v1
+        compat:
+          supportsDeveloperRole: false
+          supportsStore: false
+          supportsUsageInStreaming: true
+          maxTokensField: max_tokens
+        models:
+          - id: gpt-4.1
+            name: GPT-4.1
+            contextWindow: 128000
+            maxTokens: 16384
+            input: [text, image]
+- id: agent-default-model
+  config:
+    provider: my-openai-compatible
+    model: gpt-4.1

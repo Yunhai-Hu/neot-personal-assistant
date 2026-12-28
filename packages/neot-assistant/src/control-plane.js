@@ -37,7 +37,7 @@ const LOCAL_MACHINE_DEF = {
   arch: osArch(),
   clientTier: "server",
   role: "primary-host",
-  capabilities: ["shell", "files", "python", "node", "long-running"],
+  capabilities: (process.env.NEOT_HOST_CAPABILITIES || "shell,files,python,node,long-running").split(",").map(x => x.trim()).filter(Boolean),
   workspaceRoot: DOSSIER_WORK_ROOT,
   local: true,
 };
@@ -243,7 +243,7 @@ export function submitMachineResult(machineId, payload = {}) {
     rec.lastSeenAt = new Date(rec.lastSeenMs).toISOString();
   }
   const waiter = inflightCommands.get(commandId);
-  if (!waiter) {
+  if (!waiter || waiter.machineId !== machineId) {
     return { accepted: false, reason: "unknown_or_expired_command" };
   }
   clearTimeout(waiter.timer);
@@ -397,6 +397,8 @@ export async function execOnMachine({
   return new Promise((resolvePromise, rejectPromise) => {
     const timer = setTimeout(() => {
       inflightCommands.delete(commandId);
+      const queue = pendingQueues.get(targetId);
+      if (queue) pendingQueues.set(targetId, queue.filter(cmd => cmd.commandId !== commandId));
       rejectPromise(new Error(`Machine "${targetId}" timed out after ${clampedTimeout}ms for action "${action}"`));
     }, clampedTimeout + 3000);
 

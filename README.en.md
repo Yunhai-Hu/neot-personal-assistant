@@ -1,70 +1,44 @@
-# Neot Personal Assistant (Neot 个人助理)
+# Neot Personal Assistant
 
-[简体中文](README.md) | English | [🚀 Live Preview (GitHub Pages)](https://yunhai-hu.github.io/neot-personal-assistant/) | [🤗 Live Preview (Hugging Face Space)](https://huggingface.co/spaces/Modujo-AI/neot-personal-assistant)
+[简体中文](README.md) | English | [Interactive preview](https://yunhai-hu.github.io/neot-personal-assistant/) | [Hugging Face Space](https://huggingface.co/spaces/Modujo-AI/neot-personal-assistant)
 
-**Neot Personal Assistant** is an open-source personal assistant frontend and plugin suite built on **[DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness)** and **[EverOS](https://github.com/EverMind-AI/EverOS)**.
+Neot is a self-hosted personal AI assistant built as a plugin layer on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Keep one continuous conversation while longer jobs run in separate sessions and workspaces; connect your own model, memory service and machines.
 
-> **Interactive Online Preview**: Try the real frontend UI (Companion Drawer, Activity Board, EverOS Memory View, `#` Quick Mentions, Theme Customizer) directly in your browser with zero setup on **[GitHub Pages](https://yunhai-hu.github.io/neot-personal-assistant/)** or **[Hugging Face Spaces](https://huggingface.co/spaces/Modujo-AI/neot-personal-assistant)**.
+| | |
+|---|---|
+| ![Focus conversation and activities](assets/screenshots/preview-light.png) | ![Memory panel](assets/screenshots/preview-dark-memory.png) |
 
-Designed as a **zero-fork Cordis plugin layer**, it transforms a developer-focused multi-session harness into a calm, continuous personal assistant workspace featuring Focus Mode, a resizable Companion Drawer (Activity Dossiers, EverOS Unified Memory View, Schedules, File Preview, `#` Quick Mentions), a Multi-Machine Control Plane, and an optional Voice Call plugin.
+The interactive preview uses the actual front-end with **mock data**. It does not run a live model, memory engine, worker or voice service.
 
-## UI Preview
+## What you get
 
-<p align="center">
-  <a href="https://yunhai-hu.github.io/neot-personal-assistant/">
-    <img src="assets/screenshots/preview-light.png" alt="Neot Personal Assistant — Light Alabaster Theme & Activity Board" width="100%" />
-  </a>
-</p>
+- **Focus Mode**: resume one primary conversation, show ongoing progress, expand tool steps and interim replies, and receive results from independent work sessions.
+- **Activity Board**: track dossiers, milestones, attention states, linked or isolated workspaces, bound machines and child sessions. Temporary and persistent work have distinct lifecycles.
+- **Companion Drawer**: activities, schedules, files, memory, themes and personalization. Reference sessions, files and dossiers with `#`; copy, quote and react to messages.
+- **Multi-machine control plane**: register outbound-connected workers, route by capability, and resume the same dossier and child session. External machines require a [standalone worker](docs/setup.md) and explicit trust.
+- **Memory and organization**: EverOS integration for profiles and episodes; optional background organizer for conversation topics and preferences. Core chat works without either service.
+- **Optional voice**: local ASR/TTS bridge, turn detection, streamed playback and agent-side call controls. Requires compatible speech backends.
 
-| Dark Obsidian Theme · EverOS Memory Panel | Companion Drawer · Workspace & Dossier File Preview |
-| :---: | :---: |
-| ![Dark Mode & EverOS Memory Panel](assets/screenshots/preview-dark-memory.png) | ![File Preview Panel](assets/screenshots/preview-files.png) |
+## Quick start
 
-## Key Features
-
-- **Continuous Focus Mode**: Automatically resumes your primary personal thread while isolating multi-step engineering or research tasks into tracked Working Dossiers and sub-sessions.
-- **Companion Drawer**:
-  - **Activity Board & Working Dossiers**: Tracks `needs_attention`, `running`, `active`, `completed`, and `ready_to_clean` tasks with automatic ephemeral GC and persistent project linking.
-  - **Unified EverOS Memory View**: Queries your local EverOS service (`/api/v2/memory/get`, `/api/v2/memory/search`, `/health`) fail-open to display user profiles, episodes, and extracted conversation topics.
-  - **Schedules, Workspace File Preview & `#` Quick Mentions**: Reference sessions, dossiers, and workspace files inline.
-  - **Warm Editorial Theme & Living Mascot**: Light Alabaster & Dark Obsidian themes, customizable companion name/colors/persona, and mobile Safari viewport stability fixes.
-- **Rich Message Action Rail**: Copy, quote-reply, emoji reactions, process/thinking toggle, and one-click jump to routed sub-sessions.
-- **Multi-Machine Control Plane**: Built-in local host node plus outbound long-poll worker registration for desktop/server nodes.
-- **Optional Voice Plugin (`packages/neot-voice`)**: Connects any local OpenAI/custom ASR & TTS server with browser Call Mode and the `voice_control` agent tool.
-
-## How Upstream Projects Are Referenced
-
-This repository **does not fork, modify, or redistribute** DeepSeek Harness or EverOS source code:
-
-1. **DeepSeek Harness (`dsh`) — MIT License**
-   - Referenced as a host runtime / `peerDependencies` (`@deepseek-ai/dsh`).
-   - Integrated exclusively via official Cordis plugin APIs (`webCtx.webServer.tapIndex`, `webserver/index-inject`, `ctx.inject(["agents"])`, and `ctx.tools.register`).
-   - Follows the official [DeepSeek Harness Brand Asset Usage Guidelines](https://github.com/deepseek-ai/deepseek-harness/blob/main/BRAND_GUIDELINES.md): does not use the "DeepSeek Harness" trademark in the project name, accurately describes itself as built on DeepSeek Harness (`dsh`), and makes no claim of official endorsement.
-2. **EverOS — Apache License 2.0**
-   - Memory capture, recall, and background consolidation are delegated to the upstream `@everos-ai/dsh-plugin` and `everos` local server from [EverMind-AI/EverOS](https://github.com/EverMind-AI/EverOS).
-   - `neot-assistant` communicates with EverOS strictly over its public local HTTP API in fail-open mode.
-
-## Quick Start
+Git and **Node.js ≥24.9.0** are required. Use the deployed DSH baseline, **0.2.2-rc.5**; newer DSH releases have not been validated.
 
 ```bash
-# 1. Start local EverOS memory server (optional, recommended)
-uv tool install everos
-everos init
-everos server start --port 8125
-
-# 2. Link Neot plugins into ~/.dsh/profiles/web
+git clone https://github.com/Yunhai-Hu/neot-personal-assistant.git
+cd neot-personal-assistant
+export DSH_HOME="$HOME/.neot-dsh"
 ./scripts/install-local.sh
-
-# 3. Install upstream @everos-ai/dsh-plugin into ~/.dsh/profiles/web
-cd ~/.dsh/profiles/web && npm install @everos-ai/dsh-plugin
-
-# 4. Configure ~/.dsh/profiles/web/cordis.patch.yml (see templates/cordis.patch.example.yml)
-export OPENAI_API_KEY="your-api-key"
-npx @deepseek-ai/dsh@0.2.2-rc.5 web
+npx @deepseek-ai/dsh@0.2.2-rc.5 web --host 127.0.0.1 --no-open
 ```
 
-## License & Notices
+Open the login URL printed in the terminal and configure your model in DSH. The installer links the plugins, generates a starter patch preserving builtin tools in Standard, PTC and Cordis presets, and leaves existing configuration untouched.
 
-- Licensed under the **[MIT License](LICENSE)**.
-- See **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** for full attributions and license notices for DeepSeek Harness and EverOS.
-- Independent community project; not affiliated with or endorsed by DeepSeek AI or EverMind AI.
+See the [setup guide](docs/setup.md) for model configuration, existing profiles, Docker, memory and voice. See [architecture and feature boundaries](docs/architecture.md) and [verification](docs/verification.md).
+
+## Architecture
+
+Browser → authenticated DSH Web host + Neot plugins → primary session, dossiers, sub-sessions and workspaces. Optional services are EverOS, an organizer LLM, speech backends and registered machine workers. They are not embedded in the static demo. The private deployment's native desktop client, machine-specific configuration, and credentials are not distributed by this repository.
+
+## License
+
+[MIT](LICENSE). Upstream components retain their respective licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). Neot is an independent community project, not an official product of DeepSeek AI or EverMind AI.

@@ -1,11 +1,9 @@
 name: neot-personal-assistant
-
 services:
   neot-web:
     build:
       context: ..
       dockerfile: templates/Dockerfile.example
-    container_name: neot-personal-assistant
     restart: unless-stopped
     ports:
       - "127.0.0.1:3080:3080"
@@ -13,25 +11,18 @@ services:
       DSH_HOME: /data
       NEOT_WORKSPACE_ROOT: /workspace
       NEOT_BRAND_TITLE: "Neot 个人助理"
-      # 指向宿主或独立容器中的 EverOS 服务（默认 8125）
       EVEROS_BASE_URL: "${EVEROS_BASE_URL:-http://host.docker.internal:8125}"
       EVEROS_APP_ID: "${EVEROS_APP_ID:-dsh}"
       EVEROS_USER_ID: "${EVEROS_USER_ID:-default}"
-      # 模型 API Key（按需替换）
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
-      # （可选）后台对话整理器 LLM
       NEOT_ORGANIZER_URL: "${NEOT_ORGANIZER_URL:-}"
       NEOT_ORGANIZER_MODEL: "${NEOT_ORGANIZER_MODEL:-}"
       NEOT_ORGANIZER_API_KEY: "${NEOT_ORGANIZER_API_KEY:-}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ./data:/data
-      - ./workspace:/workspace
-    command:
-      - web
-      - --no-open
-      - --host
-      - 0.0.0.0
-      - --port
-      - "3080"
+      - data:/data
+      - workspace:/workspace
+volumes:
+  data:
+  workspace:

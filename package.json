@@ -17,9 +17,10 @@
     "ai-assistant"
   ],
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=24.9.0"
   },
   "scripts": {
-    "check": "node --check packages/neot-assistant/src/dsh-resolve.js && node --check packages/neot-assistant/src/index.js && node --check packages/neot-assistant/src/store.js && node --check packages/neot-assistant/src/organizer.js && node --check packages/neot-assistant/src/control-plane.js && node --check packages/neot-assistant/src/tools.js && node --check packages/neot-assistant/src/mobile-input-fix.js && node --check packages/neot-assistant/src/client-focus.js && node --check packages/neot-voice/src/dsh-resolve.js && node --check packages/neot-voice/src/index.js && node --check packages/neot-voice/src/tools.js && node --check packages/neot-voice/src/bus.js && node --check packages/neot-voice/src/client-tts.js && node --check docs/demo-mock.js && node --check docs/client-focus.js"
+    "check": "node --check packages/neot-assistant/src/dsh-resolve.js && node --check packages/neot-assistant/src/index.js && node --check packages/neot-assistant/src/store.js && node --check packages/neot-assistant/src/organizer.js && node --check packages/neot-assistant/src/control-plane.js && node --check packages/neot-assistant/src/tools.js && node --check packages/neot-assistant/src/mobile-input-fix.js && node --check packages/neot-assistant/src/client-focus.js && node --check packages/neot-voice/src/dsh-resolve.js && node --check packages/neot-voice/src/index.js && node --check packages/neot-voice/src/tools.js && node --check packages/neot-voice/src/bus.js && node --check packages/neot-voice/src/client-tts.js && node --check docs/demo-mock.js && node --check docs/client-focus.js && node --check scripts/generate-patch.mjs && bash -n scripts/install-local.sh scripts/docker-entrypoint.sh && node --check scripts/run-worker.mjs",
+    "test": "node --test tests/*.test.mjs"
   }
 }

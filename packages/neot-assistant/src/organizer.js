@@ -185,6 +185,7 @@ async function callOrganizerLlm(messages, timeoutMs = 45000) {
         temperature: 0.1,
         max_tokens: 1536,
         response_format: { type: "json_object" },
+        ...(process.env.NEOT_ORGANIZER_DISABLE_THINKING === "1" ? { reasoning_effort: "none", chat_template_kwargs: { thinking: false, enable_thinking: false } } : {}),
         messages,
       }),
     });
